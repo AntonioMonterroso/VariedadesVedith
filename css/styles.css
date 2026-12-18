@@ -1027,3 +1027,8 @@ button.action { font: inherit; color: inherit; cursor: pointer; }
 .tp-tag.oferta { background: #d34040; } .tp-tag.nuevo { background: #2e9e5b; }
 .tp-ant { color: var(--ink-3); font-weight: 600; font-size: .8rem; }
 .inv-ritmo { display: block; margin-top: 4px; }
+.vmas > summary { cursor: pointer; font-weight: 800; padding: 12px 14px; border: 1.5px dashed var(--line-strong); border-radius: 16px; text-align: center; list-style: none; color: var(--pink-600); margin-bottom: 10px; }
+.vmas > summary::-webkit-details-marker { display: none; }
+.vsig { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h, 64px) + var(--safe-b, 0px) + 8px); padding: 0 14px; z-index: 15; display: grid; justify-items: center; pointer-events: none; }
+.vsig[hidden] { display: none; }
+.vsig .btn { max-width: 520px; min-height: 54px; pointer-events: auto; box-shadow: 0 8px 24px rgba(0,0,0,.28); }

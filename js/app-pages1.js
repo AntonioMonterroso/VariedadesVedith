@@ -288,16 +288,9 @@
               </div>`).join('') : `<div class="card empty flat">${icon('bag', 'lg')}<p>Aún no has agregado nada. Usa el buscador de arriba.</p></div>`}
           </section>
 
-          <section class="stack-sm" id="vGridBox" aria-label="Productos para agregar">
-            <h2 class="small" style="font-weight:800">${lines.length ? 'Agregar otro' : 'Toca la foto para agregar'}</h2>
-            <div class="vgrid">${APP.productos.filter((p) => p.activo !== false && !APP.sinStock(p)).map((p) => `<button type="button" class="vtile" data-add="${esc(p.id)}">
-              <span class="vt-foto">${p.fotos && p.fotos[0] ? U.imgTag(p.fotos[0], '') : U.placeholder('Sin foto')}<span class="vt-q pill ${APP.stockEstado(p) === 'poco' ? 'warn' : 'ok'}">${p.avisar_stock === false ? 'Hay' : 'Quedan ' + p.cantidad}</span></span>
-              <span class="vt-n">${esc(p.nombre)}</span><span class="vt-p num">${money(p.precio)}</span></button>`).join('')}</div>
-          </section>
-
           ${lines.length ? `
           <div class="total-bar"><span>Total</span><b class="num" id="vTotal">${money(total)}</b></div>
-          <section class="card stack" aria-label="Datos de la venta">
+          <section class="card stack" id="vPago" aria-label="Datos de la venta">
             <div class="stack-sm"><span class="small" style="font-weight:800">Forma de pago</span>
               <div class="seg" role="group" aria-label="Forma de pago">
                 <button type="button" data-fp="contado" aria-pressed="${f.forma === 'contado'}">Contado</button>
@@ -323,12 +316,25 @@
               ${ad ? '' : '<span class="hint">Se guarda en cada venta y le llega a la administración.</span>'}</label>
           </section>
           <button type="button" class="btn block green" id="vOk" style="min-height:56px;font-size:1.1rem">${icon('check')} Registrar venta</button>` : ''}
+          ${lines.length ? `<div class="vsig" id="vSig"><button type="button" class="btn block" id="vIr">Total ${money(total)} · Seguir a cobrar ${icon('chevron', 'sm')}</button></div>` : ''}
+          <section class="stack-sm" id="vGridBox" aria-label="Productos para agregar">
+            ${lines.length ? '<details class="vmas"><summary>+ Agregar otro producto</summary>' : '<h2 class="small" style="font-weight:800">Toca la foto para agregar</h2>'}
+            <div class="vgrid">${APP.productos.filter((p) => p.activo !== false && !APP.sinStock(p)).map((p) => `<button type="button" class="vtile" data-add="${esc(p.id)}">
+              <span class="vt-foto">${p.fotos && p.fotos[0] ? U.imgTag(p.fotos[0], '') : U.placeholder('Sin foto')}<span class="vt-q pill ${APP.stockEstado(p) === 'poco' ? 'warn' : 'ok'}">${p.avisar_stock === false ? 'Hay' : 'Quedan ' + p.cantidad}</span></span>
+              <span class="vt-n">${esc(p.nombre)}</span><span class="vt-p num">${money(p.precio)}</span></button>`).join('')}</div>
+            ${lines.length ? '</details>' : ''}
+          </section>
         </div>`;
       bind();
     }
 
     function bind() {
       const q = main.querySelector('#vQ'), res = main.querySelector('#vRes');
+      const ir = main.querySelector('#vIr'), pago = main.querySelector('#vPago');
+      if (ir && pago) {
+        ir.addEventListener('click', () => pago.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        if ('IntersectionObserver' in window) { const ob = new IntersectionObserver((es) => { main.querySelector('#vSig').hidden = es[0].isIntersecting || es[0].boundingClientRect.top < 0; }); ob.observe(main.querySelector('#vOk')); }
+      }
       const gb = main.querySelector('#vGridBox');
       main.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => APP.addToCart(b.dataset.add, { despues: () => { saveFormFields(); paint(); } })));
       const pintarRes = () => {
